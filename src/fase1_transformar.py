@@ -72,6 +72,24 @@ if len(problemas):
 print(f"Funcoes distintas: {gasto_funcao['cod_funcao'].nunique()}")
 print(gasto_funcao.groupby(["cod_funcao", "funcao"]).size().rename("linhas").to_string())
 
+# D15: exclusao de municipio-anos com erro de declaracao evidente.
+# Criterio: gasto total do ano >= 5x a mediana do proprio municipio no periodo.
+# Detectado na Fase 3 (Varginha 2022-2023, ~14x, todas as funcoes infladas).
+LIMITE_EXCLUSAO = 5.0
+tot_ma = gasto_funcao.groupby(["cod_ibge", "ano"], as_index=False)["valor_nominal"].sum()
+tot_ma["mediana_mun"] = tot_ma.groupby("cod_ibge")["valor_nominal"].transform("median")
+tot_ma["razao"] = tot_ma["valor_nominal"] / tot_ma["mediana_mun"]
+excluir = tot_ma[tot_ma["razao"] >= LIMITE_EXCLUSAO][["cod_ibge", "ano", "valor_nominal", "mediana_mun", "razao"]]
+excluir.assign(motivo="D15: gasto total >= 5x a mediana do municipio").to_csv(OUT / "exclusoes_d15.csv", index=False)
+chave = ["cod_ibge", "ano"]
+gasto_funcao = gasto_funcao.merge(excluir[chave], on=chave, how="left", indicator=True)
+gasto_funcao = gasto_funcao[gasto_funcao["_merge"] == "left_only"].drop(columns="_merge")
+gasto_subfuncao = gasto_subfuncao.merge(excluir[chave], on=chave, how="left", indicator=True)
+gasto_subfuncao = gasto_subfuncao[gasto_subfuncao["_merge"] == "left_only"].drop(columns="_merge")
+print(f"\nD15 - municipio-anos excluidos por erro de declaracao: {len(excluir)}")
+if len(excluir):
+    print(excluir.round(1).to_string(index=False))
+
 # 2. Populacao ------------------------------------------------------------------
 secao("2. Populacao (IBGE)")
 pop = pd.read_parquet(RAW / "ibge/populacao.parquet")
