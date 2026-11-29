@@ -96,7 +96,7 @@ pop = pd.concat([pop[pop["ano"] != 2022], censo], ignore_index=True)
 
 # D4: 2023 interpolada entre 2022 e 2024
 largo = pop.pivot(index="cod_ibge", columns="ano", values="populacao")
-largo[2023] = (largo[2022] + largo[2024]) / 2
+largo[2023] = ((largo[2022] + largo[2024]) / 2).round()  # pessoas inteiras
 pop = largo.stack().rename("populacao").reset_index()
 anos_proj = range(2014, 2026)
 faltando = pop[pop["ano"].isin(anos_proj)].groupby("ano")["populacao"].count()
