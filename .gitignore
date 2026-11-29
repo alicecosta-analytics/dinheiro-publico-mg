@@ -1,0 +1,16 @@
+# Ambiente virtual
+.venv/
+
+# Dados (grandes e publicos: cada um baixa com os scripts)
+data/
+
+# Banco SQLite
+*.db
+
+# Jupyter e Python
+.ipynb_checkpoints/
+__pycache__/
+
+# Sistema
+.DS_Store
+Thumbs.db
