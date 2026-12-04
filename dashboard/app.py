@@ -58,7 +58,8 @@ html, body, p, li, label, input, textarea, button, td, th, h1, h2, h3, h4, h5, h
                             radial-gradient(900px 480px at 100% 0%, #1a1f3d 0%, rgba(14,19,31,0) 55%), {SUPERFICIE}; }}
 [data-testid="stHeader"] {{ background: transparent; }}
 [data-testid="stSidebar"] {{ background: #0b0f19; }}
-.block-container {{ padding-top: 3.4rem; padding-bottom: 2rem; max-width: 1320px; }}
+.block-container {{ padding-top: 3.4rem; padding-bottom: 2rem; padding-left: 3rem; padding-right: 3rem; max-width: 1720px; }}
+@media (max-width: 760px) {{ .block-container {{ padding-left: 1rem; padding-right: 1rem; }} }}
 [data-testid="stToolbar"] {{ visibility: hidden; }}
 .eyebrow {{ font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: {TINTA2}; font-weight: 600; }}
 .titulo {{ background: linear-gradient(90deg, #ffffff 0%, #b9d6fb 100%); -webkit-background-clip: text;
