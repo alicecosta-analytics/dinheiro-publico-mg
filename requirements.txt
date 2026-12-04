@@ -5,3 +5,7 @@ openpyxl
 python-calamine
 matplotlib
 ipykernel
+statsmodels
+scikit-learn
+shap
+streamlit
