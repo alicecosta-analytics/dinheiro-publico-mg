@@ -65,7 +65,7 @@ html, body, p, li, label, input, textarea, button, td, th, h1, h2, h3, h4, h5, h
 .titulo {{ background: linear-gradient(90deg, #ffffff 0%, #b9d6fb 100%); -webkit-background-clip: text;
            background-clip: text; -webkit-text-fill-color: transparent; font-size: 2.2rem; font-weight: 700; color: {TINTA}; line-height: 1.15; margin: .3rem 0 .55rem;
            letter-spacing: -0.015em; }}
-.lede {{ color: {TINTA2}; font-size: 1.04rem; max-width: 860px; line-height: 1.6; }}
+.lede {{ color: {TINTA2}; font-size: 1.04rem; line-height: 1.6; }}
 .kpi {{ background: linear-gradient(180deg, {CARTAO2} 0%, {CARTAO} 100%); border: 1px solid {GRADE}; border-radius: 12px; padding: 14px 18px 16px; min-height: 118px; }}
 .kpi .rot {{ font-size: .78rem; color: {TINTA2}; font-weight: 500; }}
 .kpi .val {{ font-size: 1.65rem; font-weight: 650; color: {TINTA}; margin: .2rem 0 .15rem;
@@ -74,8 +74,8 @@ html, body, p, li, label, input, textarea, button, td, th, h1, h2, h3, h4, h5, h
 .cap {{ margin: 2.6rem 0 .3rem; padding-top: 1.4rem; border-top: 1px solid {GRADE}; }}
 .cap .num {{ font-size: .74rem; font-weight: 700; letter-spacing: .09em; color: {AZUL}; text-transform: uppercase; }}
 .cap .tit {{ font-size: 1.45rem; font-weight: 700; color: {TINTA}; line-height: 1.25; margin: .3rem 0 .4rem;
-             letter-spacing: -0.01em; max-width: 900px; }}
-.cap .txt {{ font-size: .95rem; color: {TINTA2}; line-height: 1.6; max-width: 820px; }}
+             letter-spacing: -0.01em; }}
+.cap .txt {{ font-size: .95rem; color: {TINTA2}; line-height: 1.6; }}
 .secao {{ font-size: 1.06rem; font-weight: 650; color: {TINTA}; margin: 1.3rem 0 .1rem; line-height: 1.35; }}
 .sub {{ color: {TINTA2}; font-size: .86rem; margin-bottom: .5rem; line-height: 1.5; }}
 .nota {{ font-size: .78rem; color: {TINTA3}; line-height: 1.5; margin-top: .2rem; }}
@@ -426,22 +426,26 @@ with abas[0]:
         x=alt.X("v:Q", title="Crescimento real do gasto", axis=alt.Axis(labelExpr=eixo_br(0, sufixo="%"), tickCount=4),
                 scale=alt.Scale(domain=[min(0, d["v"].min() * 120), d["v"].max() * 118])),
         tooltip=["Função", alt.Tooltip("fmt:N", title="Crescimento real")]).transform_calculate(v="datum.v * 100")
+    TIT = dict(anchor="start", fontSize=12.5, color=TINTA2, fontWeight=500)
     esq = (base.mark_bar(size=18, color=AZUL) + base.mark_text(align="left", dx=6).encode(text="fmt:N")).properties(
-        width=560, height=300, title=alt.TitleParams("Quanto cresceu", anchor="start", fontSize=12.5, color=TINTA2, fontWeight=500))
+        title=alt.TitleParams("Quanto cresceu", **TIT))
     base_c = alt.Chart(d).encode(
         y=alt.Y("Função:N", sort=ordem_f, title=None, axis=None),
         tooltip=["Função", alt.Tooltip("conc_fmt:N", title="Do aumento, nos 5 municípios que mais cresceram")])
     trilho = base_c.mark_bar(size=18, color=CONTEXTO_CLARO, cornerRadiusEnd=4).encode(
-        x=alt.X("um:Q", title="Parcela do aumento nos 5 municípios que mais cresceram", scale=alt.Scale(domain=[0, 1]),
+        x=alt.X("um:Q", title="Parcela nos 5 municípios que mais cresceram", scale=alt.Scale(domain=[0, 1]),
                 axis=alt.Axis(format="%", values=[0, 0.5, 1]))).transform_calculate(um="1")
     barra = base_c.mark_bar(size=18).encode(
         x="conc:Q", color=alt.Color("destaque:N", scale=alt.Scale(domain=["concentrado", "difuso"],
                                                                   range=[TINTA2, CONTEXTO]), legend=None))
     txt = base_c.mark_text(align="left", dx=4, color=TINTA, fontWeight=600).encode(x="conc:Q", text="conc_fmt:N")
-    dir_ = (trilho + barra + txt).properties(width=230, height=300, title=alt.TitleParams(
-        "Quão concentrado foi o aumento", anchor="start", fontSize=12.5, color=TINTA2, fontWeight=500))
-    st.altair_chart(alt.hconcat(esq, dir_, spacing=36).resolve_scale(y="shared"),
-                    width="content")
+    dir_ = (trilho + barra + txt).properties(title=alt.TitleParams("Quão concentrado foi o aumento", **TIT))
+    # mesma altura, mesmo título e mesmo eixo inferior nos dois: as linhas ficam alinhadas e ocupam a largura da tela
+    c_esq, c_dir = st.columns([2.6, 1], gap="medium")
+    with c_esq:
+        grafico(esq, 320)
+    with c_dir:
+        grafico(dir_, 320)
     nota("Leia cada linha da esquerda para a direita. Barra escura: mais da metade do aumento da função veio de apenas "
          "cinco municípios — um movimento concentrado, não generalizado.")
 
@@ -803,6 +807,7 @@ with abas[3]:
                 cores[cd] = next(c_ for c_ in SERIES_COMP if c_ not in cores.values())
         st.session_state["cores_comp"] = cores
         esc = alt.Scale(domain=[nome_de[c_] for c_ in cods], range=[cores[c_] for c_ in cods])
+        altura_comp = max(380, 150 + 34 * len(cods) * 3)   # os dois gráficos com a mesma altura
         col1, col2 = st.columns(2, gap="large")
         with col1:
             secao("Gasto por habitante, por função", f"R$ por habitante em {ANO}")
@@ -815,7 +820,7 @@ with abas[3]:
                 x=alt.X("per_capita_real:Q", title=None, axis=alt.Axis(labelExpr=eixo_br(0, "R$ "), tickCount=4)),
                 color=alt.Color("Município:N", scale=esc),
                 tooltip=["Município", alt.Tooltip("funcao_grupo:N", title="Função"), alt.Tooltip("fmt:N", title="R$/hab")])
-            grafico(ch, 150 + 34 * len(cods) * 3)
+            grafico(ch, altura_comp)
         with col2:
             secao("Evolução do gasto real por habitante", f"R$ por habitante, {ANO_INI}–{ANO}")
             sc = painel[painel["cod_ibge"].isin(cods)].assign(Município=lambda x: x["cod_ibge"].map(nome_de))
@@ -826,7 +831,8 @@ with abas[3]:
                         axis=alt.Axis(labelExpr=eixo_br(0, "R$ "), tickCount=5)),
                 color=alt.Color("Município:N", scale=esc),
                 tooltip=["Município", alt.Tooltip("ano:O", title="Ano"), alt.Tooltip("fmt:N", title="R$/hab")])
-            grafico(base.mark_line() + base.mark_point(filled=True, size=50, stroke=SUPERFICIE, strokeWidth=2, opacity=1), 380)
+            grafico(base.mark_line() + base.mark_point(filled=True, size=50, stroke=SUPERFICIE, strokeWidth=2, opacity=1),
+                    altura_comp)
         secao("Indicadores lado a lado")
         t = por_cod.loc[cods]
         st.dataframe(pd.DataFrame({
@@ -881,17 +887,19 @@ with abas[4]:
             text="fmt:N", color=alt.condition(f"abs(datum.z) > {lim * 0.55}", alt.value(SUPERFICIE), alt.value(TINTA))))
     grafico(ch, 62 * len(NOMES_PERFIL) + 50)
 
+    # legenda única para os dois gráficos abaixo, para que comecem na mesma altura
+    html("<div style='margin:1.2rem 0 -.4rem'>" + "".join(badge(n, COR_PERFIL[n]) for n in NOMES_PERFIL) + "</div>")
     col1, col2 = st.columns([1.6, 1], gap="large")
     with col1:
         secao("Municípios no espaço dos perfis",
-              "Projeção em duas dimensões (componentes principais). Clique em um ponto para pôr o município em foco.")
+              "Componentes principais. Clique em um ponto para pôr o município em foco.")
         d = mun[["cod_ibge", "municipio", "porte", "nome_grupo", "pc1", "pc2", "gasto_hab_ano"]].copy()
         d["fmt"] = d["gasto_hab_ano"].map(reais)
         sel_p = alt.selection_point(fields=["cod_ibge"], name="sel", on="click", clear=False)
         pts = alt.Chart(d).mark_circle(size=28, opacity=0.8).encode(
             x=alt.X("pc1:Q", title="Componente 1", axis=alt.Axis(labels=False, ticks=False)),
             y=alt.Y("pc2:Q", title="Componente 2", axis=alt.Axis(labels=False, ticks=False)),
-            color=alt.Color("nome_grupo:N", scale=ESC_PERFIL, title=None),
+            color=alt.Color("nome_grupo:N", scale=ESC_PERFIL, legend=None),
             tooltip=[alt.Tooltip("municipio:N", title="Município"), alt.Tooltip("porte:N", title="Porte"),
                      alt.Tooltip("nome_grupo:N", title="Perfil"), alt.Tooltip("fmt:N", title=f"Gasto/hab ({ANO})")]
         ).add_params(sel_p)
@@ -900,16 +908,16 @@ with abas[4]:
               + alt.Chart(este).mark_text(dy=-16, fontWeight=600, color=TINTA).encode(x="pc1:Q", y="pc2:Q", text="municipio:N"))
         grafico(ch, 430, "pca", selecionar("pca"))
     with col2:
-        secao("Perfis por porte", "Distribuição dos municípios de cada faixa de população entre os perfis.")
+        secao("Perfis por porte", "Distribuição de cada faixa de população entre os perfis.")
         r = mun.groupby(["porte", "nome_grupo"]).size().rename("n").reset_index()
         r["ordem"] = r["nome_grupo"].map({k: i for i, k in enumerate(NOMES_PERFIL)})
-        ch = alt.Chart(r).mark_bar(size=16, cornerRadiusEnd=0, stroke=SUPERFICIE, strokeWidth=1).encode(
+        ch = alt.Chart(r).mark_bar(size=26, cornerRadiusEnd=0, stroke=SUPERFICIE, strokeWidth=1).encode(
             y=alt.Y("porte:N", sort=ORDEM_PORTE, title=None),
             x=alt.X("n:Q", stack="normalize", title=None, axis=alt.Axis(format="%", values=[0, 0.5, 1])),
             color=alt.Color("nome_grupo:N", scale=ESC_PERFIL, legend=None), order="ordem:Q",
             tooltip=[alt.Tooltip("porte:N", title="Porte"), alt.Tooltip("nome_grupo:N", title="Perfil"),
                      alt.Tooltip("n:Q", title="Municípios")])
-        grafico(ch, 300)
+        grafico(ch, 430)
         nota("A associação entre perfil e porte é forte (V de Cramér = 0,40), mas não absoluta: há municípios de "
              "quase todas as faixas em cada perfil.")
 
