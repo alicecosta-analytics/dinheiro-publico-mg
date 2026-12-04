@@ -4,7 +4,7 @@
 
 An end-to-end data science project on how the **853 municipalities of Minas Gerais, Brazil**, spend public money: where it goes, how it has changed since 2015, where it is heading, and what it does — and does not — explain about school performance.
 
-**[▶ Open the interactive dashboard](https://dinheiro-publico-mg.streamlit.app/)** · **[📄 Read the article on Medium](https://medium.com/@alicecosta-analytics/does-spending-more-on-education-improve-student-performance-b4c04111b5c9)**
+**[▶ Open the interactive dashboard](https://dinheiro-publico-mg.streamlit.app/)** · **[📄 Read the article on Medium](https://medium.com/@alicecosta-analytics/does-spending-more-on-education-improve-student-performance-b4c04111b5c9)** · **[📑 Academic version (Portuguese, PDF)](docs/artigo/Costa_2026_Gasto-em-educacao-e-desempenho-escolar-MG.pdf)**
 
 ![Dashboard overview](docs/img/dashboard_resumo.png)
 

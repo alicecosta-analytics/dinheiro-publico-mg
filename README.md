@@ -4,7 +4,7 @@
 
 Projeto completo de ciência de dados sobre como os **853 municípios de Minas Gerais** gastam o dinheiro público: onde ele é aplicado, como mudou desde 2015, para onde tende a ir e o que explica — e o que não explica — sobre o desempenho escolar.
 
-**[▶ Abrir o painel interativo](https://dinheiro-publico-mg.streamlit.app/)** · **[📄 Ler o artigo no Medium](https://medium.com/@alicecosta-analytics/investir-mais-em-educa%C3%A7%C3%A3o-melhora-o-desempenho-dos-alunos-10cf076c64e8)**
+**[▶ Abrir o painel interativo](https://dinheiro-publico-mg.streamlit.app/)** · **[📄 Ler o artigo no Medium](https://medium.com/@alicecosta-analytics/investir-mais-em-educa%C3%A7%C3%A3o-melhora-o-desempenho-dos-alunos-10cf076c64e8)** · **[📑 Versão acadêmica (ABNT, PDF)](docs/artigo/Costa_2026_Gasto-em-educacao-e-desempenho-escolar-MG.pdf)**
 
 ![Visão geral do painel](docs/img/dashboard_resumo.png)
 
